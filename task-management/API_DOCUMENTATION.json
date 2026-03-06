@@ -1,0 +1,466 @@
+{
+  "info": {
+    "name": "Task & Project Tracker API",
+    "version": "1.0.0",
+    "description": "API documentation for Task & Project Tracker application",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "baseUrl": "http://localhost:8000/api",
+  "endpoints": [
+    {
+      "name": "Authentication",
+      "endpoints": [
+        {
+          "name": "Login",
+          "method": "POST",
+          "path": "/auth/login",
+          "description": "Login user with email and password",
+          "auth": null,
+          "request": {
+            "body": {
+              "email": "admin@example.com",
+              "password": "password"
+            }
+          },
+          "response": {
+            "success": true,
+            "message": "Login successful",
+            "data": {
+              "user": {
+                "id": 1,
+                "name": "Admin User",
+                "email": "admin@example.com",
+                "is_admin": true,
+                "created_at": "2026-03-06T13:00:00Z",
+                "updated_at": "2026-03-06T13:00:00Z"
+              },
+              "token": "YOUR_AUTH_TOKEN_HERE"
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "method": "POST",
+          "path": "/auth/logout",
+          "description": "Logout user and revoke token",
+          "auth": "Bearer token",
+          "response": {
+            "success": true,
+            "message": "Logout successful"
+          }
+        },
+        {
+          "name": "Get Current User",
+          "method": "GET",
+          "path": "/auth/user",
+          "description": "Get currently logged in user information",
+          "auth": "Bearer token",
+          "response": {
+            "success": true,
+            "data": {
+              "id": 1,
+              "name": "Admin User",
+              "email": "admin@example.com",
+              "is_admin": true,
+              "created_at": "2026-03-06T13:00:00Z",
+              "updated_at": "2026-03-06T13:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "endpoints": [
+        {
+          "name": "Get All Categories",
+          "method": "GET",
+          "path": "/categories",
+          "description": "Get all task categories",
+          "auth": "Bearer token",
+          "response": {
+            "success": true,
+            "data": [
+              {
+                "id": 1,
+                "name": "To Do",
+                "created_at": "2026-03-06T13:00:00Z",
+                "updated_at": "2026-03-06T13:00:00Z"
+              },
+              {
+                "id": 2,
+                "name": "In Progress",
+                "created_at": "2026-03-06T13:00:00Z",
+                "updated_at": "2026-03-06T13:00:00Z"
+              },
+              {
+                "id": 3,
+                "name": "Done",
+                "created_at": "2026-03-06T13:00:00Z",
+                "updated_at": "2026-03-06T13:00:00Z"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "endpoints": [
+        {
+          "name": "Get All Projects",
+          "method": "GET",
+          "path": "/projects",
+          "description": "Get all projects with optional search and pagination",
+          "auth": "Bearer token",
+          "query_params": {
+            "search": "project name (optional)",
+            "status": "active|archived (optional)",
+            "page": "page number (optional)"
+          },
+          "response": {
+            "success": true,
+            "data": {
+              "data": [
+                {
+                  "id": 1,
+                  "name": "Website Redesign",
+                  "description": "Redesign the company website",
+                  "status": "active",
+                  "created_by": 1,
+                  "creator": {
+                    "id": 1,
+                    "name": "Admin User",
+                    "email": "admin@example.com"
+                  },
+                  "created_at": "2026-03-06T13:00:00Z",
+                  "updated_at": "2026-03-06T13:00:00Z"
+                }
+              ],
+              "meta": {
+                "current_page": 1,
+                "per_page": 15,
+                "total": 5,
+                "last_page": 1
+              }
+            }
+          }
+        },
+        {
+          "name": "Get Project By ID",
+          "method": "GET",
+          "path": "/projects/{id}",
+          "description": "Get single project with tasks",
+          "auth": "Bearer token",
+          "url_params": {
+            "id": "project ID (required)"
+          },
+          "response": {
+            "success": true,
+            "data": {
+              "id": 1,
+              "name": "Website Redesign",
+              "description": "Redesign the company website",
+              "status": "active",
+              "created_by": 1,
+              "creator": {
+                "id": 1,
+                "name": "Admin User"
+              },
+              "tasks": [
+                {
+                  "id": 1,
+                  "title": "Design mockups",
+                  "description": "Create UI mockups",
+                  "due_date": "2026-03-15",
+                  "category_id": 1,
+                  "category": {
+                    "id": 1,
+                    "name": "To Do"
+                  },
+                  "deleted_at": null
+                }
+              ],
+              "created_at": "2026-03-06T13:00:00Z",
+              "updated_at": "2026-03-06T13:00:00Z"
+            }
+          }
+        },
+        {
+          "name": "Create Project",
+          "method": "POST",
+          "path": "/projects",
+          "description": "Create a new project",
+          "auth": "Bearer token",
+          "request": {
+            "body": {
+              "name": "New Project",
+              "description": "Project description",
+              "status": "active"
+            }
+          },
+          "response": {
+            "success": true,
+            "message": "Project created successfully",
+            "data": {
+              "id": 5,
+              "name": "New Project",
+              "description": "Project description",
+              "status": "active",
+              "created_by": 1,
+              "created_at": "2026-03-06T13:00:00Z",
+              "updated_at": "2026-03-06T13:00:00Z"
+            }
+          }
+        },
+        {
+          "name": "Update Project",
+          "method": "PATCH",
+          "path": "/projects/{id}",
+          "description": "Update project information",
+          "auth": "Bearer token",
+          "url_params": {
+            "id": "project ID (required)"
+          },
+          "request": {
+            "body": {
+              "name": "Updated Project Name",
+              "description": "Updated description",
+              "status": "archived"
+            }
+          },
+          "response": {
+            "success": true,
+            "message": "Project updated successfully",
+            "data": {
+              "id": 1,
+              "name": "Updated Project Name",
+              "description": "Updated description",
+              "status": "archived",
+              "created_by": 1,
+              "created_at": "2026-03-06T13:00:00Z",
+              "updated_at": "2026-03-06T13:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tasks",
+      "endpoints": [
+        {
+          "name": "Get All Tasks",
+          "method": "GET",
+          "path": "/tasks",
+          "description": "Get all tasks (global) with optional filters",
+          "auth": "Bearer token",
+          "query_params": {
+            "search": "task title (optional)",
+            "project_id": "filter by project (optional)",
+            "category_id": "filter by category (optional)",
+            "page": "page number (optional)"
+          },
+          "response": {
+            "success": true,
+            "data": {
+              "data": [
+                {
+                  "id": 1,
+                  "title": "Design mockups",
+                  "description": "Create UI mockups",
+                  "due_date": "2026-03-15",
+                  "project_id": 1,
+                  "category_id": 1,
+                  "created_by": 1,
+                  "deleted_by": null,
+                  "deleted_at": null,
+                  "project": {
+                    "id": 1,
+                    "name": "Website Redesign"
+                  },
+                  "category": {
+                    "id": 1,
+                    "name": "To Do"
+                  },
+                  "creator": {
+                    "id": 1,
+                    "name": "Admin User"
+                  },
+                  "created_at": "2026-03-06T13:00:00Z",
+                  "updated_at": "2026-03-06T13:00:00Z"
+                }
+              ],
+              "meta": {
+                "current_page": 1,
+                "per_page": 20,
+                "total": 10,
+                "last_page": 1
+              }
+            }
+          }
+        },
+        {
+          "name": "Get Task By ID",
+          "method": "GET",
+          "path": "/tasks/{id}",
+          "description": "Get single task details",
+          "auth": "Bearer token",
+          "url_params": {
+            "id": "task ID (required)"
+          }
+        },
+        {
+          "name": "Create Task",
+          "method": "POST",
+          "path": "/tasks",
+          "description": "Create new task in a project",
+          "auth": "Bearer token",
+          "request": {
+            "body": {
+              "title": "Implement login page",
+              "description": "Create and style login page",
+              "due_date": "2026-03-20",
+              "project_id": 1,
+              "category_id": 1
+            }
+          },
+          "response": {
+            "success": true,
+            "message": "Task created successfully",
+            "data": {
+              "id": 10,
+              "title": "Implement login page",
+              "description": "Create and style login page",
+              "due_date": "2026-03-20",
+              "project_id": 1,
+              "category_id": 1,
+              "created_by": 1,
+              "deleted_by": null,
+              "deleted_at": null,
+              "created_at": "2026-03-06T13:00:00Z",
+              "updated_at": "2026-03-06T13:00:00Z"
+            }
+          }
+        },
+        {
+          "name": "Update Task",
+          "method": "PATCH",
+          "path": "/tasks/{id}",
+          "description": "Update task details",
+          "auth": "Bearer token",
+          "url_params": {
+            "id": "task ID (required)"
+          },
+          "request": {
+            "body": {
+              "title": "Updated task title",
+              "description": "Updated description",
+              "due_date": "2026-03-25",
+              "project_id": 1,
+              "category_id": 2
+            }
+          }
+        },
+        {
+          "name": "Delete Task (Soft Delete)",
+          "method": "DELETE",
+          "path": "/tasks/{id}",
+          "description": "Soft delete task (sets deleted_at and deleted_by)",
+          "auth": "Bearer token",
+          "url_params": {
+            "id": "task ID (required)"
+          },
+          "response": {
+            "success": true,
+            "message": "Task deleted successfully"
+          }
+        },
+        {
+          "name": "Restore Task",
+          "method": "POST",
+          "path": "/tasks/{id}/restore",
+          "description": "Restore a soft deleted task",
+          "auth": "Bearer token",
+          "url_params": {
+            "id": "task ID (required)"
+          },
+          "response": {
+            "success": true,
+            "message": "Task restored successfully",
+            "data": {
+              "id": 10,
+              "title": "Implement login page",
+              "description": "Create and style login page",
+              "deleted_at": null,
+              "deleted_by": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "endpoints": [
+        {
+          "name": "Get Dashboard Stats",
+          "method": "GET",
+          "path": "/dashboard/stats",
+          "description": "Get dashboard statistics: active projects, incomplete tasks, and upcoming deadlines",
+          "auth": "Bearer token",
+          "response": {
+            "success": true,
+            "data": {
+              "total_active_projects": 3,
+              "total_incomplete_tasks": 12,
+              "upcoming_tasks": [
+                {
+                  "id": 1,
+                  "title": "Design mockups",
+                  "due_date": "2026-03-10",
+                  "project": {
+                    "id": 1,
+                    "name": "Website Redesign"
+                  },
+                  "category": {
+                    "id": 1,
+                    "name": "To Do"
+                  },
+                  "creator": {
+                    "id": 1,
+                    "name": "Admin User"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "error_responses": [
+    {
+      "code": 401,
+      "message": "Unauthenticated",
+      "description": "User is not authenticated (missing or invalid token)"
+    },
+    {
+      "code": 422,
+      "message": "Validation failed",
+      "example": {
+        "success": false,
+        "errors": {
+          "email": ["The email field is required"],
+          "password": ["The password must be at least 8 characters"]
+        }
+      }
+    },
+    {
+      "code": 500,
+      "message": "Server error",
+      "example": {
+        "success": false,
+        "message": "An unexpected error occurred"
+      }
+    }
+  ]
+}

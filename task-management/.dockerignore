@@ -1,0 +1,4 @@
+.gitignore
+docker/ssl/
+node_modules/
+vendor/
